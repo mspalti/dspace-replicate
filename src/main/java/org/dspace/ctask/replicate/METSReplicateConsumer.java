@@ -389,10 +389,15 @@ public class METSReplicateConsumer implements Consumer {
         // find its owning collection
         String id2check = id;
         if (event.getSubjectType() == Constants.ITEM) {
-            // NB: Item should be available form context cache - should
-            // not incur a performance hit here
-            Item item = itemService.find(ctx, event.getSubjectID());
-            Collection coll = item.getOwningCollection();
+            Collection coll = null;
+            try {
+                // NB: Item should be available form context cache - should
+                // not incur a performance hit here
+                Item item = itemService.find(ctx, event.getSubjectID());
+                coll = item.getOwningCollection();
+            } catch (Exception e) {
+                log.warn("Unable to retrieve parent collection for item: {}", e.getMessage());
+            }
             if (coll != null) {
                 id2check = coll.getHandle();
             }
